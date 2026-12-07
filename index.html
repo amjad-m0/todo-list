@@ -64,8 +64,9 @@
   <div id="notification" class="notification"></div>
 
   <script>
-    let tasks = [];
-    let taskId = 0;
+    // Tasks are kept in localStorage so they survive a page reload.
+    let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+    let taskId = tasks.reduce((max, t) => Math.max(max, t.id + 1), 0);
 
     function showNotification(message) {
       const notif = document.getElementById("notification");
@@ -110,6 +111,7 @@
     }
 
     function renderTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
       const ul = document.getElementById("taskList");
       ul.innerHTML = "";
 
@@ -144,6 +146,12 @@
         ul.appendChild(li);
       });
     }
+
+    document.getElementById("taskInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleAddTask();
+    });
+
+    renderTasks();
 
     setInterval(checkAllTasksDone, 10000);
 
